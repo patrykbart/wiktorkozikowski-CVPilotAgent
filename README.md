@@ -22,8 +22,10 @@ najlepiej dopasowane, z oceną i powodem przy każdej. Projekt na kurs
 - **Intended user:** osoba szukająca pracy, np. junior analityk lub developer.
 - **Problem and primary task:** użytkownik opisuje w rozmowie swoje
   doświadczenie i umiejętności; model zapisuje z tego profil (JSON). Agent
-  przeszukuje bazę kilkuset prawdziwych ofert i pokazuje najlepiej dopasowane,
-  posortowane wg oceny, z uzasadnieniem.
+  przeszukuje bazę prawdziwych ofert i pokazuje najlepiej dopasowane,
+  posortowane wg oceny, z uzasadnieniem. Lokalnie baza to ok. 530 ofert
+  z próbek w `data/`; na serwerze kilkanaście tysięcy, aktualizowane co
+  godzinę.
 - **Why an agent is appropriate:** następny krok zależy od wyników
   poprzednich: których pól profilu brakuje, ile ofert znaleziono, jakie
   wymagania ma konkretna oferta, czy warto zawęzić wyszukiwanie.
@@ -125,7 +127,8 @@ Scenariusz na ok. 5 minut, po zalogowaniu:
    znam SQL, Excel i Power BI, angielski B2.”* Model dopyta o brakujące pola;
    na koniec kliknij „Zatwierdź profil”.
 2. **Kliknij „Szukaj ofert”** (np. top 10). Każda oferta ma wynik 0–1
-   i powód; przy profilu junior nie ma ofert senior. Pod tabelą rozwiń przebieg wywołań modelu.
+   i powód; przy profilu junior nie ma ofert senior. Pod tabelą rozwiń
+   przebieg wywołań modelu.
 3. **Zapytaj w rozmowie o bazę**, np. *„Pokaż oferty z Power BI
    w Krakowie”* albo *„Porównaj ofertę X z moim profilem”* — agent sam
    wybiera narzędzia (`przeszukaj_oferty`, `pokaz_oferte`,
@@ -179,11 +182,12 @@ src/offer_server/       baza ofert
   embedder.py, index.py wektoryzacja (fastembed) i indeks wektorowy (numpy)
   ranking.py            ranking ofert dla profilu (treść, tytuł, umiejętności, poziom)
   holder.py             podmiana indeksu w działającej aplikacji
+  text.py, paths.py     normalizacja tekstu (miasta, polskie znaki) i ścieżki var/
 tests/                  testy (pytest), bez sieci i bez modelu
 deploy/                 usługi systemd, timer aktualizacji, Caddy
 docs/baza-ofert.md      szczegóły bazy, wyszukiwania i aktualizacji
 evidence/               ślady przebiegów do oddania
-data/                   próbki ofert, profile przykładowe, dane testowe
+data/                   próbki ofert i dane testowe (profile tworzy aplikacja)
 ```
 
 Poza Gitem: `var/` (baza, indeks, model, konto), `traces/` (ślady
