@@ -7,7 +7,6 @@ najlepiej dopasowane, z oceną i powodem przy każdej. Projekt na kurs
 
 - [Project Brief](#project-brief)
 - [Jak to działa](#jak-to-działa)
-- [Jak przetestować (dla prowadzącego)](#jak-przetestować-dla-prowadzącego)
 - [Uruchomienie lokalne](#uruchomienie-lokalne)
 - [Struktura projektu](#struktura-projektu)
 - [Serwer](#serwer)
@@ -69,7 +68,7 @@ wektoryzacji (fastembed). Model językowy to `google/gemma-4-26b-a4b-it`
 przez OpenRouter.
 
 ```
-przeglądarka ──HTTPS / tunel SSH──► agent_project.web (127.0.0.1:8000)
+przeglądarka ──HTTPS (Caddy)──────► agent_project.web (127.0.0.1:8000)
                                    ├─ logowanie (jedno konto, var/account.json)
                                    ├─ agent ──► OpenRouter (gemma)
                                    │    └─ narzędzia: szukaj_ofert, przeszukaj_oferty,
@@ -117,25 +116,6 @@ wywołań i ten sam limit kosztu. Kilka niezależnych narzędzi, o które model
 prosi w jednej odpowiedzi, wykonuje się w jednym kroku. Uwaga: 24 kroki to
 więcej niż limit kursu (12) — rozmowa o profilu z przeglądaniem bazy
 potrzebowała więcej kroków.
-
-## Jak przetestować (dla prowadzącego)
-
-Scenariusz na ok. 5 minut, po zalogowaniu:
-
-1. **Utwórz profil w rozmowie** (lista profili jest na początku pusta), np.:
-   *„Jestem Anna, mieszkam w Krakowie, szukam pracy jako junior data analyst,
-   znam SQL, Excel i Power BI, angielski B2.”* Model dopyta o brakujące pola;
-   na koniec kliknij „Zatwierdź profil”.
-2. **Kliknij „Szukaj ofert”** (np. top 10). Każda oferta ma wynik 0–1
-   i powód; przy profilu junior nie ma ofert senior. Pod tabelą rozwiń
-   przebieg wywołań modelu.
-3. **Zapytaj w rozmowie o bazę**, np. *„Pokaż oferty z Power BI
-   w Krakowie”* albo *„Porównaj ofertę X z moim profilem”* — agent sam
-   wybiera narzędzia (`przeszukaj_oferty`, `pokaz_oferte`,
-   `porownaj_z_profilem`).
-4. **Dodaj ofertę do listy wybranych i usuń ją** — usunięcie wymaga
-   potwierdzenia w przeglądarce.
-5. Bez modelu: `uv run pytest` (150 testów, mock zamiast LLM).
 
 ## Uruchomienie lokalne
 
@@ -215,24 +195,17 @@ journalctl -u cvpilot -f                   # logi aplikacji
 
 ### Połączenie
 
-Aplikacja słucha tylko na `127.0.0.1:8000`; portu 8000 nie otwiera się
-w zaporze, bo bez szyfrowania hasło szłoby przez sieć jawnie.
+Aplikacja słucha tylko na `127.0.0.1:8000`, a do internetu wystawia ją
+Caddy przez HTTPS: użytkownik otwiera adres serwera w przeglądarce
+i loguje się. Portu 8000 nie otwiera się w zaporze, bo bez szyfrowania hasło
+szłoby przez sieć jawnie.
 
-**Tunel SSH (bez domeny).** Na swoim komputerze:
-
-```bash
-ssh -L 8000:127.0.0.1:8000 ubuntu@ADRES_SERWERA
-```
-
-i w przeglądarce http://127.0.0.1:8000. Tunel działa, dopóki okno jest
-otwarte.
-
-**Domena z HTTPS.** Caddy wystawia aplikację do internetu i sam zdobywa
-certyfikat. Skopiuj `deploy/Caddyfile.example` do `/etc/caddy/Caddyfile`,
-wpisz swoją domenę (rekord DNS musi wskazywać na serwer), otwórz porty 80
-i 443 i uruchom `sudo systemctl reload caddy`. Bez własnej domeny można
-użyć adresu `ADRES-IP.sslip.io` (np. `203-0-113-5.sslip.io`), który zawsze
-wskazuje na podany adres IP.
+Konfiguracja Caddy: skopiuj `deploy/Caddyfile.example` do
+`/etc/caddy/Caddyfile`, wpisz adres serwera, otwórz porty 80 i 443
+(`sudo ufw allow 80,443/tcp`) i uruchom `sudo systemctl reload caddy`. Caddy
+sam zdobywa i odnawia certyfikat. Bez własnej domeny wystarczy adres
+`ADRES-IP.sslip.io` z myślnikami zamiast kropek (np. `203-0-113-5.sslip.io`),
+który zawsze wskazuje na podany adres IPv4.
 
 ### Aktualizacja
 
