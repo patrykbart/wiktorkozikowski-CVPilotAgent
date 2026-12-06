@@ -5,6 +5,8 @@ przegląda bazę prawdziwych ofert (justjoin.it, rocketjobs.pl) i pokazuje te
 najlepiej dopasowane, z oceną i powodem przy każdej. Projekt na kurs
 **Designing LLM/VLM Agents**.
 
+**Autor:** Wiktor Kozikowski, nr albumu s495627
+
 - [Project Brief](#project-brief)
 - [Jak to działa](#jak-to-działa)
 - [Uruchomienie lokalne](#uruchomienie-lokalne)
